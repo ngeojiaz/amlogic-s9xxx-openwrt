@@ -8,8 +8,8 @@ CONFIG_PACKAGE_luci-app-package-manager=y
 CONFIG_PACKAGE_luci-app-ttyd=y
 
 # 如需用软路由远程唤醒局域网电脑(WOL)，去掉下面两行前面的 # 号即可
-# CONFIG_PACKAGE_luci-app-wol=y
-# CONFIG_PACKAGE_luci-i18n-wol-zh-cn=y
+CONFIG_PACKAGE_luci-app-wol=y
+CONFIG_PACKAGE_luci-i18n-wol-zh-cn=y
 
 # 2. Translations (zh-cn)
 CONFIG_PACKAGE_luci-i18n-base-zh-cn=y

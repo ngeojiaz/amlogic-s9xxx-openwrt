@@ -199,25 +199,33 @@ rebuild_firmware() {
     cd ${imagebuilder_path}
     echo -e "${STEPS} Building OpenWrt firmware with Image Builder..."
 
-    # Selecting default packages, lib, theme, app and i18n, etc.
+    # Extra packages for ImmortalWrt only (argon theme is included in ImmortalWrt official feed)
+    extra_packages=""
+    if [[ "${op_sourse}" == "immortalwrt" ]]; then
+        extra_packages="luci-theme-argon luci-app-argon-config luci-i18n-argon-config-zh-cn"
+    fi
+
+    # Selecting minimal packages for N1 bypass router (removed Docker, Wi-Fi, 3G/4G/WWAN, git, etc.)
     my_packages="\
+        -dnsmasq dnsmasq-full \
         acpid attr base-files bash bc blkid block-mount blockd bsdtar btrfs-progs busybox bzip2 \
-        cgi-io chattr comgt comgt-ncm containerd coremark coreutils coreutils-base64 coreutils-nohup \
-        coreutils-truncate curl docker docker-compose dockerd dosfstools dumpe2fs e2freefrag e2fsprogs \
-        exfat-mkfs f2fs-tools f2fsck fdisk gawk getopt git gzip hostapd-common iconv iw iwinfo jq \
-        jshn kmod-brcmfmac kmod-brcmutil kmod-cfg80211 kmod-mac80211 libjson-script liblucihttp \
-        liblucihttp-lua losetup lsattr lsblk lscpu mkf2fs mount-utils openssl-util parted \
+        ca-bundle ca-certificates cgi-io chattr coremark coreutils coreutils-base64 coreutils-nohup \
+        coreutils-truncate curl dosfstools dumpe2fs e2freefrag e2fsprogs \
+        fdisk gawk getopt gzip iconv ip-full irqbalance jq \
+        jshn kmod-nft-nat kmod-nft-socket kmod-nft-tproxy kmod-tun libjson-script liblucihttp \
+        liblucihttp-lua losetup lsattr lsblk lscpu mount-utils openssl-util parted \
         perl-http-date perlbase-file perlbase-getopt perlbase-time perlbase-unicode perlbase-utf8 \
-        pigz ppp ppp-mod-pppoe pv rename resize2fs runc tar tini ttyd tune2fs \
-        uclient-fetch uhttpd uhttpd-mod-ubus unzip uqmi usb-modeswitch uuidgen wget-ssl whereis \
-        which wpad-mesh-openssl wwan xfs-fsck xfs-mkfs xz xz-utils ziptool zoneinfo-asia zoneinfo-core zstd \
+        pigz pv rename resize2fs tailscale tar ttyd tune2fs \
+        uclient-fetch uhttpd uhttpd-mod-ubus unzip uuidgen wget-ssl whereis \
+        which xz xz-utils ziptool zoneinfo-asia zoneinfo-core zstd \
         \
         luci luci-base luci-compat luci-i18n-base-zh-cn luci-lib-base \
         luci-lib-ip luci-lib-ipkg luci-lib-jsonc luci-lib-nixio luci-mod-admin-full luci-mod-network \
-        luci-mod-status luci-mod-system luci-proto-3g luci-proto-ipip luci-proto-ipv6 \
-        luci-proto-ncm luci-proto-openconnect luci-proto-ppp luci-proto-qmi luci-proto-relay \
+        luci-mod-status luci-mod-system luci-proto-ipv6 \
         \
         luci-app-amlogic luci-i18n-amlogic-zh-cn \
+        luci-app-ttyd luci-i18n-ttyd-zh-cn \
+        ${extra_packages} \
         \
         ${config_list} \
         "

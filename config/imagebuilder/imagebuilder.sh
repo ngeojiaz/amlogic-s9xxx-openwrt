@@ -199,10 +199,18 @@ rebuild_firmware() {
     cd ${imagebuilder_path}
     echo -e "${STEPS} Building OpenWrt firmware with Image Builder..."
 
-    # Extra packages for ImmortalWrt only (argon theme is included in ImmortalWrt official feed)
+    # Detect package manager type (APK for 25.12+, OPKG for 24.10 and earlier)
     extra_packages=""
+    if ! grep -q "CONFIG_USE_APK=y" .config; then
+        extra_packages="${extra_packages} luci-lib-ipkg"
+    fi
+
+    # Extra packages for ImmortalWrt only (argon theme is included in ImmortalWrt official feed)
     if [[ "${op_sourse}" == "immortalwrt" ]]; then
-        extra_packages="luci-theme-argon luci-app-argon-config luci-i18n-argon-config-zh-cn"
+        extra_packages="${extra_packages} luci-theme-argon"
+        if ! grep -q "CONFIG_USE_APK=y" .config; then
+            extra_packages="${extra_packages} luci-app-argon-config luci-i18n-argon-config-zh-cn"
+        fi
     fi
 
     # Selecting minimal packages for N1 bypass router (removed Docker, Wi-Fi, 3G/4G/WWAN, git, etc.)
@@ -220,7 +228,7 @@ rebuild_firmware() {
         which xz xz-utils ziptool zoneinfo-asia zoneinfo-core zstd \
         \
         luci luci-base luci-compat luci-i18n-base-zh-cn luci-lib-base \
-        luci-lib-ip luci-lib-ipkg luci-lib-jsonc luci-lib-nixio luci-mod-admin-full luci-mod-network \
+        luci-lib-ip luci-lib-jsonc luci-lib-nixio luci-mod-admin-full luci-mod-network \
         luci-mod-status luci-mod-system luci-proto-ipv6 \
         \
         luci-app-amlogic luci-i18n-amlogic-zh-cn \
